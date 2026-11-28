@@ -1,11 +1,12 @@
 ---
 import { copy, type Locale } from "../i18n";
 
-const slides = [
-	{ src: "/media/origin.jpg", width: 1200, height: 1500 },
-	{ src: "/media/hero-poster.jpg", width: 1280, height: 720 },
-	{ src: "/media/grano-cacao.jpg", width: 480, height: 480 },
-];
+const slides = ["origin-harvest", "origin-pods", "origin-school"].map((name) => ({
+	src: `/media/${name}.webp`,
+	srcset: `/media/${name}-sm.webp 600w, /media/${name}.webp 1200w`,
+	width: 1200,
+	height: 1500,
+}));
 
 interface Props {
 	lang: Locale;
@@ -23,6 +24,8 @@ const t = copy[lang].origin;
 					<figure class:list={["media", "slide", { active: i === 0 }]} data-slide={i} aria-hidden={i !== 0} data-img-reveal>
 						<img
 							src={slide.src}
+							srcset={slide.srcset}
+							sizes="(min-width: 860px) 40vw, 100vw"
 							alt={t.carouselAlts[i]}
 							width={slide.width}
 							height={slide.height}

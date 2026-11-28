@@ -12,6 +12,17 @@ const t = copy[lang].cta;
 <section class="band cta-band">
 	<div class="shell">
 		<div class="cta-card" data-reveal>
+			<img
+				class="cta-bg"
+				src="/media/cta-rows.webp"
+				srcset="/media/cta-rows-sm.webp 800w, /media/cta-rows.webp 1600w"
+				sizes="(min-width: 1248px) 72rem, 92vw"
+				alt=""
+				width="1600"
+				height="900"
+				loading="lazy"
+				decoding="async"
+			/>
 			<div class="cta-content">
 				<p class="t-eyebrow">{t.eyebrow}</p>
 				<h2 class="t-h2">{t.title}</h2>
@@ -35,9 +46,27 @@ const t = copy[lang].cta;
 		overflow: hidden;
 		border-radius: var(--radius-media);
 		isolation: isolate;
-		background:
-			linear-gradient(90deg, color-mix(in srgb, var(--color-blue) 90%, transparent) 0%, color-mix(in srgb, var(--color-blue) 62%, transparent) 58%, color-mix(in srgb, var(--color-blue) 30%, transparent) 100%),
-			url("/media/hero-poster.jpg") center / cover;
+		background: var(--color-blue);
+	}
+
+	/* Scrims sit above the photo (z -2) and below the copy. */
+	.cta-card::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: linear-gradient(90deg, color-mix(in srgb, var(--color-blue) 90%, transparent) 0%, color-mix(in srgb, var(--color-blue) 62%, transparent) 58%, color-mix(in srgb, var(--color-blue) 30%, transparent) 100%);
+	}
+
+	/* Real syntropic rows behind the ask. A lazy <img> rather than a CSS
+	   background, so the photo is not fetched until the card is near. */
+	.cta-bg {
+		position: absolute;
+		inset: 0;
+		z-index: -2;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 
 	.cta-card::after {

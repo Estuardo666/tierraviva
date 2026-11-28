@@ -2,7 +2,6 @@
 import BrandIcon from "./BrandIcon.astro";
 import { copy, type Locale } from "../i18n";
 
-const macro = "/media/flower.jpg";
 
 interface Props {
 	lang: Locale;
@@ -15,8 +14,16 @@ const t = copy[lang].flower;
 <section class="band band-dark flower">
 	<div class="shell inner" data-stagger>
 		<figure class="media" data-reveal data-img-reveal>
-			<!-- TODO: real macro photograph of a cacao flower, 1000x1250 -->
-			<img src={macro} alt={t.alt} width="1000" height="1250" loading="lazy" decoding="async" />
+			<img
+				src="/media/flower.webp"
+				srcset="/media/flower-sm.webp 500w, /media/flower.webp 1000w"
+				sizes="(min-width: 900px) 38vw, 100vw"
+				alt={t.alt}
+				width="1000"
+				height="1250"
+				loading="lazy"
+				decoding="async"
+			/>
 		</figure>
 
 		<div class="copy">

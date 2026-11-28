@@ -11,12 +11,14 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = copy[lang].process;
+// Steps 1-2 were exported at 1200px; 3-5 come from video frames, so their
+// ceiling is 1000px. Width descriptors follow the real files.
 const images = [
-	"/media/process-1.jpg",
-	"/media/process-2.jpg",
-	"/media/process-3.jpg",
-	"/media/process-4.jpg",
-	"/media/process-5.jpg",
+	{ name: "process-1", w: 1200, h: 800 },
+	{ name: "process-2", w: 1200, h: 800 },
+	{ name: "process-3", w: 1000, h: 667 },
+	{ name: "process-4", w: 998, h: 665 },
+	{ name: "process-5", w: 1000, h: 667 },
 ];
 ---
 
@@ -35,12 +37,13 @@ const images = [
 								<p class="t-body">{step.body}</p>
 							</div>
 							<figure class="media" data-img-reveal data-figure={i}>
-								{/* TODO: real process photograph, 800x600 */}
 								<img
-									src={images[i]}
-									alt={step.title}
-									width="800"
-									height="600"
+									src={`/media/${images[i].name}.webp`}
+									srcset={`/media/${images[i].name}-sm.webp ${Math.round(images[i].w / 2)}w, /media/${images[i].name}.webp ${images[i].w}w`}
+									sizes="(min-width: 900px) 34vw, 90vw"
+									alt={step.alt}
+									width={images[i].w}
+									height={images[i].h}
 									loading="lazy"
 									decoding="async"
 								/>

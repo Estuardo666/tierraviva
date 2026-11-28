@@ -663,3 +663,89 @@ y verifica que la clase y la opacidad se resuelven.
 - El botón de menú se transforma en cierre mediante tres líneas. Escape cierra
   el drawer, devuelve el foco al disparador y `inert` evita interacción durante
   la salida. `prefers-reduced-motion` elimina el desplazamiento y la espera.
+
+---
+
+# Ronda 8: historia real, hero dividido y fotos del cliente
+
+Fuentes: WhatsApp de la clienta (26/10/2026), buildcarbon.org/agroforestry y la
+carpeta `Rec/Multimedia`. Versión corregida del texto y explicación simple de la
+página de Building Carbon en `docs/texto-cliente-corregido.md`.
+
+## Hero: se revierte el centrado de la ronda Cuvée
+
+- Pedido explícito: video para hero de doble columna. Texto a la izquierda,
+  video en un marco vertical 3:4 a la derecha; en móvil, texto primero y video
+  4:5 debajo. También cumple el sesgo anti-centrado (VARIANCE 7).
+- El fondo del hero pasa a azul sólido. Sin scrim ni overlay; la franja de
+  credenciales entra en flujo al pie del hero y pierde el `backdrop-filter`
+  (ya no había nada que desenfocar).
+- Video: `hero-split.mp4`, 600x800, 24 fps, H.264 CRF 30, sin audio, 31 s,
+  ~2,9 MB. Recortado por arriba para eliminar los subtítulos quemados. Tramos:
+  vista aérea, cajones de fermentación y volteo, acarreo y rastrillado en la
+  marquesina, vertido de granos.
+- Sin atributo `autoplay`: el script lo inicia solo si no hay
+  `prefers-reduced-motion` y lo pausa fuera de pantalla. Sin JS se ve el póster.
+- Botón pausa/reproducir de 44 px (WCAG 2.2.2), con etiqueta que cambia según el
+  estado. Iconos dibujados con bordes CSS a partir de `currentColor`.
+- Entrada del marco: `clip-path` de abajo hacia arriba, 900 ms, `--ease-out`,
+  160 ms de retraso, coherente con los reveals de imagen.
+- El h1 baja a `clamp(2.5rem, 4.2vw + 0.6rem, 4.75rem)`, 13ch y
+  `text-wrap: balance` para caber en media columna. El CTA apunta a `#process`.
+
+## Nueva sección: "Antes de la empresa, una escuela en el campo" (`#program`)
+
+- Entre Manifiesto y Origen. Explica en lenguaje simple lo que buildcarbon.org
+  cuenta de forma confusa: quién formó a los agricultores, cuándo y a qué escala.
+- Línea de tiempo con años reales (2016, 2017, 2025, 2026, Hoy). Es una lista
+  ordenada porque las fechas son información, no decoración. El último hito
+  ("Hoy: Tierra Viva") lleva el acento naranja tinta.
+- Foto aérea sticky a la izquierda del timeline en escritorio; en móvil va
+  después del timeline.
+- Cuatro cifras del programa con enlace a la fuente y línea de socios.
+- Sin eyebrow: el racionamiento de eyebrows de rondas anteriores se mantiene.
+- No se inventa año de fundación de Tierra Viva.
+
+## Copy
+
+- Origen reescrito con la lógica del problema: parcela chica, poco volumen,
+  venta al precio de siempre, esfuerzo sin pagar. Luego "Tierra Viva nació para
+  cambiar eso".
+- Datos nuevos tomados del video: fermentación en cajones de madera durante unos
+  5,5 días.
+- "En baba" se explica en inglés: "fresh, still wrapped in its pulp (en baba)".
+  "Marquesinas" pasa a "UV-protected solar dryers" en inglés.
+- ES: "mosquillas" pasa a "mosquitas"; "Menos del 5% se convertirán" pasa a
+  "Menos del 5% llega a convertirse en mazorca".
+- Ortografía inglesa unificada en variante estadounidense (meters, flavor,
+  neighbors).
+- Alt text propio para cada foto de proceso (antes repetía el título del paso).
+
+## Fotos reales
+
+- Todas exportadas a WebP con variante `-sm` y `srcset`. Origen (carrusel de
+  tres), proceso (cinco), flor, escuela (grupo y aérea) y fondo del CTA (hileras
+  sintrópicas, ahora un `<img loading="lazy">` en vez de fondo CSS).
+- Excluidas a propósito: las imágenes generadas por IA de la carpeta y la
+  ilustración. No se presentan como fotografía real.
+- Los RAW (.ARW) no se usaron: su vista previa embebida es de 160x120.
+- Se corrige la referencia rota a `grano-cacao.jpg` del carrusel.
+- Los placeholders antiguos (`origin.jpg`, `process-*.jpg`, `flower.jpg`,
+  `hero.*`, `hero-poster.jpg`) quedan sin uso; `ally-*.jpg` solo los usa
+  `Allies.astro`, que no se renderiza.
+
+## Tipografía: "í" rota en Abro Sans
+
+- Regular y Bold traían un glifo `dotlessi` que era solo un trazo corto en la
+  parte alta, así que cada "í" (Manabí, días, país) se veía como una tilde sin
+  palo. Thin estaba bien.
+- Se reconstruyó `dotlessi` a partir del palo de `i` en las copias de
+  `public/fonts`. Los originales en `../Rec/Fonts` no se tocaron; si se
+  reexportan las fuentes, repetir el arreglo o pedir la fuente corregida.
+
+## Verificación
+
+- Playwright 8/8, incluidas dos pruebas nuevas: pausa del video y sección del
+  programa; video pausado bajo `reducedMotion: 'reduce'`.
+- `astro build` limpio; cero rayas largas en los HTML generados; sin
+  desbordamiento horizontal a 375 px; el hero cabe en 1440x900.

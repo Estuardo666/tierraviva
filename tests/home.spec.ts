@@ -36,12 +36,12 @@ test('mobile hero and manifesto do not overflow', async ({ page }) => {
   const metrics = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.body.scrollWidth,
-    stripBackdrop: getComputedStyle(document.querySelector('.strip')!).backdropFilter,
+    frameRight: document.querySelector('.hero-frame')!.getBoundingClientRect().right,
     trailWidth: document.querySelector('[data-trail]')!.getBoundingClientRect().width,
   }));
 
   expect(metrics.scrollWidth).toBe(metrics.clientWidth);
-  expect(metrics.stripBackdrop).toContain('blur(18px)');
+  expect(metrics.frameRight).toBeLessThanOrEqual(metrics.clientWidth);
   expect(metrics.trailWidth).toBeLessThanOrEqual(metrics.clientWidth);
 });
 
@@ -76,12 +76,12 @@ test('Spanish route renders localized content and language state', async ({ page
   await page.getByText('Qué hay detrás del lote', { exact: true }).click();
   await expect(page.getByText('Cultivo y poscosecha', { exact: true })).toBeVisible();
 
-  const requestButton = page.getByRole('button', { name: 'Solicitar una muestra del lote' }).first();
+  const requestButton = page.getByRole('button', { name: 'Solicitar información del lote' }).first();
   await expect(requestButton).toBeVisible();
   await requestButton.click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Cuéntanos qué necesitas' })).toBeVisible();
-  await page.getByRole('button', { name: 'Solicitar muestra' }).click();
+  await expect(page.getByRole('heading', { name: 'Cuéntanos qué quieres conocer' })).toBeVisible();
+  await page.getByRole('button', { name: 'Solicitar información', exact: true }).click();
   await expect(page.getByText('Este campo es obligatorio.').first()).toBeVisible();
 });
 
@@ -103,4 +103,32 @@ test('mobile drawer opens and closes with an interruptible transition', async ({
   await expect(drawer).not.toHaveAttribute('data-open', '');
   expect(await drawer.getAttribute('hidden')).toBeNull();
   await expect(drawer).toHaveAttribute('hidden', '', { timeout: 1000 });
+});
+
+test('split hero video can be paused and the program section renders', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const toggle = page.locator('[data-hero-toggle]');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('data-state', 'playing');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('data-state', 'paused');
+  await expect(toggle).toHaveAttribute('aria-label', 'Play video');
+  expect(await page.locator('[data-hero-video]').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+
+  const hero = await page.locator('.hero').boundingBox();
+  expect(hero?.height ?? 0).toBeLessThanOrEqual(900);
+
+  await expect(page.getByRole('heading', { name: 'Before the company, a school in the field' })).toBeVisible();
+  await expect(page.locator('#program .timeline li')).toHaveCount(5);
+});
+
+test('reduced motion keeps the hero video paused', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('[data-hero-toggle]')).toHaveAttribute('data-state', 'paused');
+  expect(await page.locator('[data-hero-video]').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await context.close();
 });

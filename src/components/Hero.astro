@@ -3,13 +3,13 @@ import Credentials from "./Credentials.astro";
 import { copy, type Locale } from "../i18n";
 
 /**
- * Centred hero over a muted background video (client direction, Cuvée reference).
- * Footage supplied by the client, re-encoded to ~0.8 MB per format from the
- * 15 MB original. The poster is a frame of that same footage and is the sole
- * visual if the video is blocked or the visitor prefers reduced motion.
+ * Split hero: the claim on the left, the work itself on the right.
+ * Footage is the client's own (harvest, fermentation boxes, turning, the
+ * marquesina), cut to 31 s, cropped above the burned-in subtitles and
+ * re-encoded to ~2.9 MB. No autoplay attribute: the script starts it, so a
+ * visitor who prefers reduced motion, or has no JS, gets the poster only.
  */
-const poster = "/media/hero-poster.jpg";
-const hasVideo = true;
+const poster = "/media/hero-split-poster.jpg";
 
 interface Props {
 	lang: Locale;
@@ -20,27 +20,43 @@ const t = copy[lang].hero;
 ---
 
 <section class="hero" id="top">
-	<div class="hero-media" aria-hidden="true" style={`--hero-poster:url("${poster}")`}>
-		{
-			hasVideo ? (
-				<video data-hero-video poster={poster} autoplay muted loop playsinline preload="metadata">
-					<source src="/media/hero.webm" type="video/webm" />
-					<source src="/media/hero.mp4" type="video/mp4" />
-				</video>
-			) : (
-				<div class="hero-still" style={`background-image:url("${poster}")`} />
-			)
-		}
-		<div class="hero-scrim"></div>
-	</div>
-
-	<div class="shell hero-content hero-load">
-		<p class="hero-eyebrow" style="--hero-delay:120ms">{t.eyebrow}</p>
-		<h1 class="t-display" style="--hero-delay:220ms">{t.title}</h1>
-		<p class="hero-sub" style="--hero-delay:340ms">{t.subtitle}</p>
-		<div style="--hero-delay:440ms">
-			<a href="#origin" class="btn btn-primary">{t.cta}</a>
+	<div class="shell hero-grid">
+		<div class="hero-copy hero-load">
+			<p class="t-eyebrow" style="--hero-delay:120ms">{t.eyebrow}</p>
+			<h1 class="t-display" style="--hero-delay:220ms">{t.title}</h1>
+			<p class="hero-sub" style="--hero-delay:340ms">{t.subtitle}</p>
+			<div style="--hero-delay:440ms">
+				<a href="#process" class="btn btn-primary">{t.cta}</a>
+			</div>
 		</div>
+
+		<figure class="hero-frame">
+			<video
+				data-hero-video
+				poster={poster}
+				muted
+				loop
+				playsinline
+				preload="metadata"
+				width="600"
+				height="800"
+				aria-label={t.video}
+			>
+				<source src="/media/hero-split.mp4" type="video/mp4" />
+			</video>
+			<button
+				type="button"
+				class="hero-toggle"
+				data-hero-toggle
+				data-label-pause={t.pause}
+				data-label-play={t.play}
+				aria-label={t.play}
+				data-state="paused"
+				hidden
+			>
+				<span class="ico" aria-hidden="true"></span>
+			</button>
+		</figure>
 	</div>
 
 	<Credentials lang={lang} />
@@ -48,110 +64,223 @@ const t = copy[lang].hero;
 
 <style>
 	.hero {
-		position: relative;
 		min-height: 100dvh;
-		display: grid;
-		place-items: center;
-		text-align: center;
-		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		padding-top: 5.25rem;
 		background: var(--color-blue);
 		color: var(--color-cream);
 	}
 
-	.hero-media {
-		position: absolute;
-		inset: 0;
+	.hero-grid {
+		flex: 1;
+		display: grid;
+		gap: 2.5rem;
+		align-content: center;
+		padding-block: 2.5rem 3rem;
 	}
 
-	.hero-media video {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.hero-still {
-		width: 100%;
-		height: 100%;
-		background-size: cover;
-		background-position: center;
-	}
-
-	/* Sized against the worst case: a pure-white frame in whatever footage
-	   lands here later. At a 70% floor, cream text holds 5:1 even then. Going
-	   lighter would look better on the current still and fail on a bright one. */
-	.hero-scrim {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			to bottom,
-			color-mix(in srgb, var(--color-blue) 80%, transparent) 0%,
-			color-mix(in srgb, var(--color-blue) 70%, transparent) 45%,
-			color-mix(in srgb, var(--color-blue) 84%, transparent) 100%
-		);
-	}
-
-	.hero-content {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 1.5rem;
-		padding-block: 6rem 12rem;
-	}
-
-	@media (min-width: 768px) {
-		.hero-content {
-			padding-block: 7rem 8.5rem;
+	@media (min-width: 900px) {
+		.hero-grid {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			gap: clamp(3rem, 6vw, 6.5rem);
+			padding-block: 2.5rem 3.5rem;
 		}
 	}
 
-	/* Cream, not the orange accent: orange would need an 84% scrim to pass AA
-	   over bright footage, which would flatten the video. The CTA carries the
-	   accent in this section instead. */
-	.hero-eyebrow {
-		font-size: 0.6875rem;
-		font-weight: 700;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--color-cream);
+	.hero-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.5rem;
 	}
 
-	.hero-content h1 {
-		max-width: 16ch;
+	.hero-copy .t-eyebrow {
+		color: var(--color-orange);
+	}
+
+	/* Half a column, so the display size steps down from the page token. */
+	.hero-copy h1 {
+		font-size: clamp(2.5rem, 4.2vw + 0.6rem, 4.75rem);
+		max-width: 13ch;
+		text-wrap: balance;
 	}
 
 	.hero-sub {
-		font-size: clamp(1rem, 1.6vw, 1.3125rem);
+		font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
 		font-weight: 200;
+		line-height: 1.5;
 		letter-spacing: 0.01em;
 		max-width: 34ch;
 		color: color-mix(in srgb, var(--color-cream) 88%, transparent);
 	}
 
+	.hero-copy > div {
+		margin-top: 0.5rem;
+	}
+
+	/* Portrait frame. On desktop its height is set by the viewport (nav and
+	   credentials strip subtracted) and the width follows the 3:4 footage. */
+	.hero-frame {
+		position: relative;
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--radius-media);
+		aspect-ratio: 4 / 5;
+		background: color-mix(in srgb, var(--color-cream) 8%, transparent);
+	}
+
+	@media (min-width: 900px) {
+		.hero-frame {
+			aspect-ratio: 3 / 4;
+			height: clamp(26rem, calc(100dvh - 18rem), 44rem);
+			justify-self: end;
+		}
+	}
+
+	.hero-frame video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.js .hero-frame {
+		animation-name: frame-in;
+		animation-duration: 900ms;
+		animation-timing-function: var(--ease-out);
+		animation-delay: 160ms;
+		animation-fill-mode: backwards;
+	}
+
+	@keyframes frame-in {
+		from {
+			clip-path: inset(0 0 100% 0 round var(--radius-media));
+		}
+		to {
+			clip-path: inset(0 0 0 0 round var(--radius-media));
+		}
+	}
+
+	/* WCAG 2.2.2: moving content that runs past five seconds needs a stop. */
+	.hero-toggle {
+		position: absolute;
+		inset-inline-end: 1rem;
+		inset-block-end: 1rem;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 1px solid color-mix(in srgb, var(--color-cream) 72%, transparent);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--color-blue) 58%, transparent);
+		color: var(--color-cream);
+		cursor: pointer;
+		transition:
+			background-color 160ms ease,
+			border-color 160ms ease,
+			transform 160ms var(--ease-out);
+	}
+
+	.hero-toggle[hidden] {
+		display: none;
+	}
+
+	.hero-toggle:active {
+		transform: scale(0.95);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.hero-toggle:hover {
+			border-color: var(--color-orange);
+			background: var(--color-orange);
+			color: var(--color-blue);
+		}
+	}
+
+	/* Pause: two bars. Play: a triangle. Both drawn from the button's own
+	   currentColor so the hover swap carries through. */
+	.ico {
+		position: relative;
+		width: 12px;
+		height: 14px;
+	}
+
+	[data-state="playing"] .ico {
+		border-inline: 4px solid currentColor;
+	}
+
+	[data-state="paused"] .ico {
+		width: 0;
+		height: 0;
+		margin-inline-start: 3px;
+		border-block: 7px solid transparent;
+		border-inline-start: 12px solid currentColor;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.hero-media video {
-			display: none;
+		.js .hero-frame {
+			animation: none;
 		}
 
-		.hero-media {
-			background-image: var(--hero-poster);
-			background-size: cover;
-			background-position: center;
+		.hero-toggle {
+			transition: none;
 		}
 	}
 </style>
 
 <script>
-	// Honour reduced motion at runtime too: autoplay must not survive the query.
+	/**
+	 * Plays only when it can be seen and only when nobody asked it to stop:
+	 * reduced motion starts it paused, scrolling it off screen pauses it, and
+	 * the toggle is the visitor's own override in either direction.
+	 */
 	const video = document.querySelector<HTMLVideoElement>("[data-hero-video]");
+	const toggle = document.querySelector<HTMLButtonElement>("[data-hero-toggle]");
 	const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-	const apply = () => {
-		if (!video) return;
-		if (reduce.matches) video.pause();
-		else video.play().catch(() => {});
-	};
+	if (video && toggle) {
+		let wanted = !reduce.matches;
+		let visible = true;
 
-	apply();
-	reduce.addEventListener("change", apply);
+		const render = () => {
+			const playing = !video.paused;
+			toggle.dataset.state = playing ? "playing" : "paused";
+			toggle.setAttribute("aria-label", (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? "");
+		};
+
+		const sync = () => {
+			if (wanted && visible) video.play().catch(() => render());
+			else video.pause();
+		};
+
+		video.addEventListener("play", render);
+		video.addEventListener("pause", render);
+
+		toggle.hidden = false;
+		toggle.addEventListener("click", () => {
+			wanted = video.paused;
+			sync();
+		});
+
+		reduce.addEventListener("change", () => {
+			wanted = !reduce.matches;
+			sync();
+		});
+
+		if ("IntersectionObserver" in window) {
+			new IntersectionObserver(
+				([entry]) => {
+					visible = entry.isIntersecting;
+					sync();
+				},
+				{ threshold: 0.1 },
+			).observe(video);
+		}
+
+		render();
+		sync();
+	}
 </script>
