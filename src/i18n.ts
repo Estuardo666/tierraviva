@@ -146,7 +146,7 @@ export const copy = {
 		product: {
 			eyebrow: "The cacao",
 			title: "Premium Nacional, fino de aroma",
-			mock: "Commercial specifications are defined by batch.",
+			mock: "The process is adjusted to each batch.",
 			headline: [
 				["Nacional", "Genetics"],
 				["Premium", "Paid at origin"],
@@ -406,7 +406,7 @@ export const copy = {
 		product: {
 			eyebrow: "El cacao",
 			title: "Premium Nacional, fino de aroma",
-			mock: "Las especificaciones comerciales se definen por lote.",
+			mock: "El proceso se ajusta a cada lote.",
 			headline: [
 				["Nacional", "Genética"],
 				["Premium", "Pagado en origen"],
